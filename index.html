@@ -2044,8 +2044,7 @@ const HQUEST={martha:'Martha side quest',gypsy:'Gypsy side quest',bram:"Bram's o
  ['potato_meat_hash','Potato and Meat Hash','a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],['farmhands_stew',"Farmhand's Stew",'a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],
  ['meat_potato_pie','Meat and Potato Pie','a/icons/items/bread_loaf.webp','Eat (1 action) · heals 1½ HP']].forEach(([id,n,img,d])=>{if(!BY[id]){const it={id,n,cat:'Food',slot:'',img,d};CAT.push(it);BY[id]=it}});
 if(BY.storage_chest){BY.storage_chest.d='Storage · 20 slots · placed in the farmhouse'}
-const HWAIT={bed:[{wood_planks:8,linen:2},10],end_table:[{wood_planks:3},4],cabinet:[{wood_planks:6,metal_scrap:1},8],storage_chest:[{wood_planks:8,metal_scrap:2},6],freezer_chest:[{wood_planks:12,metal_scrap:4},20],cooking_stove:[{wood_planks:4,metal_scrap:8},25]};
-MADE.woody=(MADE.woody||[]).concat(Object.entries(HWAIT).map(([id,[mat,fee]])=>[id,mat,fee,null]));
+const HWAIT={bed:{wood_planks:8,linen:2},end_table:{wood_planks:3},cabinet:{wood_planks:6,metal_scrap:1},storage_chest:{wood_planks:8,metal_scrap:2},freezer_chest:{wood_planks:12,metal_scrap:4},cooking_stove:{wood_planks:4,metal_scrap:8}};
 
 let hs={f:0,mode:'inv',sel:null,place:null,rot:0,move:null,free:false};
 const hUnits=()=>Array.isArray((board.house||{}).units)?board.house.units:[];
@@ -2101,7 +2100,8 @@ function houseHtml(ro){const dm=hDM(),pid=hViewer(),p=players[pid],design=!ro&&h
     else if(!pid)h+=`<div class="note">Pick a player first to store or take items.</div>`}}
   h+='</div>'}
  if(design&&!ro){const own=pid&&p?pid:null;const types=Object.keys(HFURN).filter(t=>dm?true:(own&&cnt(p,t)>0));
-  h+=`<div class="hsel"><h4>Furniture${p?' · '+esc(p.name.split(' ')[0])+'’s bag':''}</h4><div class="hitems">${types.map(t=>`<button data-hs="place|${t}"><img src="a/icons/items/${t}.webp" alt="">${esc(HFURN[t].n)}${own&&cnt(p,t)?' ×'+cnt(p,t):' (free)'}</button>`).join('')||'<span class="note" style="margin:0">Nothing to place. Order furniture from Woody in town.</span>'}</div></div>`}
+  h+=hCraftHtml(pid,p);
+  h+=`<div class="hsel"><h4>Furniture${p?' · '+esc(p.name.split(' ')[0])+'’s bag':''}</h4><div class="hitems">${types.map(t=>`<button data-hs="place|${t}"><img src="a/icons/items/${t}.webp" alt="">${esc(HFURN[t].n)}${own&&cnt(p,t)?' ×'+cnt(p,t):' (free)'}</button>`).join('')||'<span class="note" style="margin:0">Nothing to place. Craft some at the Wood Working Table.</span>'}</div></div>`}
  const stove=hUnits().find(u=>u.t==='cooking_stove');
  if(!ro&&stove&&hs.f===0&&hs.mode==='inv'){h+=hCookHtml(pid,p)}
  if(dm)h+=`<div class="hdm dmonly"><button class="btn" data-hs="spoil">Roll spoilage for unfrozen food</button>${spotBtn('house',String(hs.f))}<div class="note">Recipe unlocks: ${Object.keys(HQUEST).map(k=>`<label style="margin-right:8px"><input type="checkbox" data-hsrec="${k}"${(board.rec||{})[k]?' checked':''}> ${esc(HQUEST[k])}</label>`).join('')}</div></div>`;
@@ -2111,6 +2111,15 @@ function hCookHtml(pid,p){let h=`<div class="hsel"><h4>The stove</h4><small>Prep
  h+=HDISH.map(d=>{const open=hRecOpen(d),ok=p&&Object.entries(d[2]).every(([i,n])=>cnt(p,i)>=n);
   return `<div class="hd${open?'':' lock'}"><b>${esc(d[1])}</b><small>${Object.entries(d[2]).map(([i,n])=>n+' '+esc(BY[i]?BY[i].n:i)).join(' + ')}</small><small>Makes ${d[3]} · ${esc(d[4])}</small>${open?`<button class="dbtn" data-hs="cook|${d[0]}"${ok&&pid?'':' disabled title="Missing ingredients"'}>Cook</button>`:`<small>Locked · ${esc(HQUEST[d[5]]||'')}</small>`}</div>`}).join('');
  return h+'</div></div>'}
+function hCraftHtml(pid,p){if(!p)return '';const has=cnt(p,'wood_working_table')>0||hDM();
+ if(!has)return `<div class="hsel"><h4>Craft furniture</h4><div class="note" style="margin:0">Furniture is built at a Wood Working Table. Buy one from Woody (30 pearls) and have it delivered to the farm.</div></div>`;
+ return `<div class="hsel"><h4>Craft at the Wood Working Table</h4><small>Materials only. Crafting takes 1 action and the piece goes into ${esc(p.name.split(' ')[0])}’s bag, ready to place.</small><div class="hdish">${Object.entries(HWAIT).map(([t,mat])=>{const ok=Object.entries(mat).every(([m,n])=>cnt(p,m)>=n);
+  return `<div class="hd"><b>${esc(HFURN[t].n)}</b><small>${Object.entries(mat).map(([m,n])=>n+' '+esc(BY[m]?BY[m].n:m)).join(' + ')}</small><button class="dbtn" data-hs="craft|${t}"${ok?'':' disabled title="Missing materials"'}>Craft</button></div>`}).join('')}</div></div>`}
+function hCraft(t){const pid=hViewer(),p=players[pid],mat=HWAIT[t];if(!p||!mat||!canWrite)return;
+ if(!hDM()&&(cnt(p,'wood_working_table')<1)){setStatus('You need a Wood Working Table',true);return}
+ if(!hDM()&&p.loc==='town'){setStatus('Furniture is built at the farm',true);return}
+ if(!Object.entries(mat).every(([m,n])=>cnt(p,m)>=n)){setStatus('Missing materials',true);return}
+ if(spend(pid,1,'Crafted '+HFURN[t].n,q=>{q.inv=Object.assign({},q.inv);for(const[m,n]of Object.entries(mat))q.inv[m]=cnt(q,m)-n;q.inv[t]=cnt(q,t)+1}))hRefresh()}
 function hCook(id){const pid=hViewer(),p=players[pid],d=HDISH.find(x=>x[0]===id);if(!p||!d||!hRecOpen(d)||!canWrite)return;
  if(!Object.entries(d[2]).every(([i,n])=>cnt(p,i)>=n)){setStatus('Missing ingredients',true);return}
  if(spend(pid,1,'Cooked '+d[1],q=>{q.inv=Object.assign({},q.inv);for(const[i,n]of Object.entries(d[2]))q.inv[i]=cnt(q,i)-n;q.inv[id]=cnt(q,id)+d[3]}))hRefresh()}
@@ -2131,7 +2140,7 @@ document.addEventListener('click',e=>{
  if(g&&!b&&(hs.place||hs.move)){const c=hCellAt(e,g);hPlaceAt(c.x,c.y);return}
  if(g&&e.target.closest('.hu')&&(hs.place||hs.move)){const c=hCellAt(e,g);hPlaceAt(c.x,c.y);return}
  if(!b)return;const[k,a,c2]=b.dataset.hs.split('|');
- if(k==='open'){hOpen(false);return}
+ if(k==='open'){if(!(board.land&&board.land.L2)){setStatus('The farmhouse is still a ruin',true);return}hOpen(false);return}
  if(k==='reopen'){hOpen(true);return}
  if(k==='floor'){hs.f=+a;hs.sel=null;hs.place=null;hs.move=null;hRefresh();return}
  if(k==='mode'){hs.mode=a;hs.sel=null;hs.place=null;hs.move=null;hRefresh();return}
@@ -2146,6 +2155,7 @@ document.addEventListener('click',e=>{
   board.house=Object.assign({},board.house,{units:hUnits().filter(v=>v.id!==a)});saveB();hs.sel=null;hRefresh();return}
  if(k==='in'||k==='out'){hMove(a,c2,k,e.shiftKey);return}
  if(k==='cook'){hCook(a);return}
+ if(k==='craft'){hCraft(a);return}
  if(k==='spoil'){hSpoil();return}});
 document.addEventListener('change',e=>{const o=e.target.closest('[data-hsown]');if(o&&canWrite){const u=hUnits().find(v=>v.id===o.dataset.hsown);if(u){u.own=o.value;hSave();hRefresh()}return}
  const r=e.target.closest('[data-hsrec]');if(r&&hDM()){board.rec=Object.assign({},board.rec,{[r.dataset.hsrec]:r.checked});saveB();hRefresh()}});
