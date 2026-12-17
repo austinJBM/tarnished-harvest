@@ -2044,7 +2044,7 @@ const HQUEST={martha:'Martha side quest',gypsy:'Gypsy side quest',bram:"Bram's o
  ['potato_meat_hash','Potato and Meat Hash','a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],['farmhands_stew',"Farmhand's Stew",'a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],
  ['meat_potato_pie','Meat and Potato Pie','a/icons/items/bread_loaf.webp','Eat (1 action) · heals 1½ HP']].forEach(([id,n,img,d])=>{if(!BY[id]){const it={id,n,cat:'Food',slot:'',img,d};CAT.push(it);BY[id]=it}});
 if(BY.storage_chest){BY.storage_chest.d='Storage · 20 slots · placed in the farmhouse'}
-const HWAIT={bed:{wood_planks:8,linen:2},end_table:{wood_planks:3},cabinet:{wood_planks:6,metal_scrap:1},storage_chest:{wood_planks:8,metal_scrap:2},freezer_chest:{wood_planks:12,metal_scrap:4},cooking_stove:{wood_planks:4,metal_scrap:8}};
+const HWAIT={bed:{wood_planks:16,linen:4},end_table:{wood_planks:6,metal_scrap:1},cabinet:{wood_planks:12,metal_scrap:3},storage_chest:{wood_planks:16,metal_scrap:5},freezer_chest:{wood_planks:24,metal_scrap:8},cooking_stove:{wood_planks:8,metal_scrap:16}};
 
 let hs={f:0,mode:'inv',sel:null,place:null,rot:0,move:null,free:false};
 const hUnits=()=>Array.isArray((board.house||{}).units)?board.house.units:[];
