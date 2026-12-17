@@ -627,6 +627,15 @@ body.table .sctl{display:none}
 .roster:not(.open) .rbody{display:none}
 .roster.open .rbody{margin-top:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.card.house{max-width:820px}.htabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.htabs button{min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:#2a211a;cursor:pointer}.htabs button.on{border-color:#8a6d3b;background:rgba(226,160,74,.2)}.htabs button:nth-child(3){margin-left:auto}
+.hwrap{container-type:inline-size;width:100%}.hgrid{--c:calc(100cqw / 24);position:relative;width:100%;aspect-ratio:24/15;background:#120d09 center/100% 100% no-repeat;border:2px solid #4a3c2c;border-radius:8px;overflow:hidden;image-rendering:pixelated}
+.hgrid.dsg::after{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.14) 1px,transparent 1px);background-size:calc(100%/24) calc(100%/15)}
+.hok{position:absolute;width:calc(100%/24);height:calc(100%/15);background:rgba(190,50,40,.28);pointer-events:none}
+.hu{position:absolute;cursor:pointer;display:flex;align-items:center;justify-content:center}.hu img{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);image-rendering:pixelated;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6));pointer-events:none}.hu.on{outline:2px solid #e2a04a;outline-offset:1px;border-radius:4px}
+.hu .hl{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:10px;background:rgba(20,14,10,.85);padding:0 4px;border-radius:3px;white-space:nowrap;pointer-events:none;opacity:0}.hu:hover .hl,.hu.on .hl{opacity:1}
+.hsel{margin-top:10px;padding:10px;border:1px solid #4a3c2c;border-radius:8px;background:rgba(0,0,0,.2)}.hsel h4{margin:0}.hsel small{display:block;opacity:.8;margin:2px 0 6px}.hrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.hitems{display:flex;flex-wrap:wrap;gap:6px}.hitems button{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#2a211a;cursor:pointer}.hitems img{width:24px;height:24px;object-fit:contain}
+.hdish{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}.hd{border:1px solid #4a3c2c;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:3px}.hd.lock{opacity:.55}.hnote{margin-top:8px}.hdm{margin-top:10px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -921,7 +930,7 @@ function renderSheet(){
   s.innerHTML=`<div class="bar"><div><h1>${esc(p.name)}</h1><div class="sub">Your character sheet · updated live by the DM</div></div></div>
    ${p.req?`<div class="req">The DM asks you to roll <b>${esc(p.req.l)} · 1d${esc(p.req.d)}</b><button class="dbtn" data-dice-req>Roll now</button></div>`:''}
    ${combatPanel(id)}${bt&&bt.on&&myUnit(id)?'':pmapHtml(id)+fireBox(id)}<div class="box" style="margin-top:14px">${statBlock(p)}${travelPanel(id)}</div>
-   <div class="sgrid"><div class="box">${charMenu(p,false)}</div><div class="box">${invPanel(p)}${openFarms().length?`<div class="openfarm"><button data-gofarm="${openFarms()[0][0]}">Open the farm</button></div>`:''}</div></div>
+   <div class="sgrid"><div class="box">${charMenu(p,false)}</div><div class="box">${invPanel(p)}${openFarms().length?`<div class="openfarm"><button data-gofarm="${openFarms()[0][0]}">Open the farm</button>${board.land&&board.land.L2?'<button data-hs="open">Open the farmhouse</button>':''}</div>`:''}</div></div>
    <div class="box" style="margin-top:16px"><h2 style="margin:0;font-size:20px">Your items</h2><div class="note" style="margin-top:2px">Tap a card to read it.</div>${itemCards(p)}</div>
    <div class="box" id="farmbox" style="margin-top:16px"><h2 style="margin:0 0 8px;font-size:20px">The farm</h2>${farmView(id,fsel,'sheet')}${!canWrite&&openFarms().length?'<div class="note">Ask your DM to share the board with you as a Contributor so you can plant and tend crops.</div>':''}</div>
    <div class="box" style="margin-top:16px"><h2 style="margin:0;font-size:20px">Recent rolls</h2><div class="rlog" style="border:0">${(rolls[id]||[]).slice(0,6).map(rollLine).join('')||'No rolls yet.'}</div></div>
@@ -1291,6 +1300,7 @@ function landHtml(lid,ro){const L=LANDS.find(l=>l[0]===lid);if(!L)return '';cons
      <div class="lsel"><select id="ladd" aria-label="Add an item">${CAT.filter(i=>i.cat!=='Bags').map(i=>`<option value="${i.id}">${esc(i.n)}</option>`).join('')}</select><button class="dbtn" data-ladd="${lid}">Add one here</button></div>
      <div class="chk">Unstored items: every 3 days roll 1d3 per stack; on a 1, food and seeds spoil and anything else goes missing. Last checked ${board.leftChk?'Day '+esc(board.leftChk)+' · next due Day '+(+board.leftChk+3):'never'}.</div>
      <button class="btn" data-lroll>Roll for unstored items now</button></div>`}
+  if(r&&lid==='L2'&&!ro)h+=`<button class="btn" data-hs="open" style="border-color:#8a6d3b;background:rgba(226,160,74,.15)">Open the farmhouse</button>`;
   if(r&&F&&!ro)h+=`<button class="btn" data-gofarm="${F[0]}" style="border-color:#8a6d3b;background:rgba(226,160,74,.15)">Open the farm</button>`;
   if(ed)h+=`<button class="btn" data-rep="${lid}">${r?'Mark as ruined':'Mark as repaired'}</button>`+spotBtn('land',lid);
   return h}
@@ -1326,6 +1336,7 @@ function showSpot(){if(!isTable())return;const t=+(spot&&spot.t)||0;if(t===lastS
   if(spot.k==='journal'){$('md').classList.remove('show');$('book').classList.add('show');renderBook();return}
   $('book').classList.remove('show');
   if(spot.k==='land'){landOpen=null;modal(landHtml(spot.id,true));return}
+  if(spot.k==='house'){hs.f=+spot.id||0;hs.mode='inv';hOpen(false);return}
   if(spot.k==='item'){itemInfo(spot.id,null);return}
   if(spot.k==='shop'){modal(shopHtml(spot.id,null,true),'wide');return}
   if(spot.k==='mark'){const m=marks.find(x=>x.id===spot.id);if(m&&m.lore)loreReveal(m);return}}
@@ -1481,7 +1492,7 @@ function newItemForm(){modal(`<h3>New item</h3><form class="nform" id="nif"><lab
 
 /* ---------- actions ---------- */
 function mut(id,f){const p=players[id];if(!p||!editable)return;f(p);render();saveP(id)}
-function modal(html,cls){$('mc').innerHTML=html;$('mc').className='card'+(cls?' '+cls:'');$('md').classList.add('show')}
+function modal(html,cls){$('md').dataset.house='0';$('mc').innerHTML=html;$('mc').className='card'+(cls?' '+cls:'');$('md').classList.add('show')}
 $('md').addEventListener('click',e=>{if(e.target.id==='md'||e.target.dataset.close!=null)$('md').classList.remove('show');
   const eqb=e.target.closest('[data-eq]');if(eqb){const[slot,item]=eqb.dataset.eq.split('|');mut(openId,p=>{p.equip=Object.assign({},p.equip);if(item)p.equip[slot]=item;else delete p.equip[slot]});$('md').classList.remove('show')}
   const lb=e.target.closest('[data-rep]');if(lb&&editable){board.land=Object.assign({},board.land,{[lb.dataset.rep]:!(board.land||{})[lb.dataset.rep]});render();saveB();$('md').classList.remove('show')}});
@@ -2006,8 +2017,149 @@ render();
   db.doc('game/journal').onSnapshot(s=>{if(q['game/journal'])return;const v=s.exists?s.data()||{}:{};journal={done:v.done&&typeof v.done==='object'?JSON.parse(JSON.stringify(v.done)):{},orders:Array.isArray(v.orders)?JSON.parse(JSON.stringify(v.orders)):[],side:Array.isArray(v.side)?JSON.parse(JSON.stringify(v.side)):[],vis:Array.isArray(v.vis)?v.vis.filter(m=>Array.isArray(m)&&m.length>=2).map(m=>[String(m[0]),String(m[1]),String(m[2]||'')]):[],total:+v.total||0,codex:v.codex&&typeof v.codex==='object'?JSON.parse(JSON.stringify(v.codex)):{b:{},p:{}}};jLoaded=true;syncVis();cxCheckNew();codexAuto();nbDot();if($('book').classList.contains('show'))renderBook()},()=>{});
   db.doc('game/items').onSnapshot(s=>{const v=s.exists?s.data()||{}:{};customs=Array.isArray(v.list)?JSON.parse(JSON.stringify(v.list)):[];addCustoms(customs);render()},()=>{});
   db.doc('game/spot').onSnapshot(s=>{if(q['game/spot'])return;spot=s.exists?JSON.parse(JSON.stringify(s.data()||{k:null})):{k:null};showSpot()},()=>{});
-  db.doc('game/board').onSnapshot(s=>{if(s.exists&&!q['game/board'])board=Object.assign({day:1,hour:1,night:false,land:{}},JSON.parse(JSON.stringify(s.data())));if(!board.hour)board.hour=1;hourBanner();render()},()=>{});
+  db.doc('game/board').onSnapshot(s=>{if(s.exists&&!q['game/board'])board=Object.assign({day:1,hour:1,night:false,land:{}},JSON.parse(JSON.stringify(s.data())));if(!board.hour)board.hour=1;hourBanner();render();try{houseRefresh()}catch(e){}},()=>{});
 })();
+
+/* ---------- farmhouse: furnishing, storage, stove ---------- */
+const HG={w:24,h:15};
+const HFURN={bed:{w:2,h:3,n:'Bed',slots:0},end_table:{w:1,h:1,n:'End table',slots:4,pers:1},cabinet:{w:2,h:1,n:'Wardrobe',slots:8,pers:1},storage_chest:{w:2,h:1,n:'Large chest',slots:20},freezer_chest:{w:2,h:2,n:'Freezer chest',slots:24,food:1},cooking_stove:{w:2,h:2,n:'Cast-iron stove',slots:0}};
+const HTOK={bed:'bed',end_table:'end_table',cabinet:'cabinet',storage_chest:'chest',freezer_chest:'freezer',cooking_stove:'stove'};
+const HROOMS=[
+ [0,'kitchen','Kitchen',.072,.163,.398,.448],[0,'pantry','Pantry',.075,.565,.398,.849],[0,'common','Common room',.602,.163,.924,.448],[0,'parlour','Parlour',.602,.565,.924,.849],
+ [1,'nw','North-west bedroom',.067,.14,.398,.44],[1,'sw','South-west bedroom',.067,.61,.398,.855],[1,'ne','North-east bedroom',.602,.14,.945,.44],[1,'se','South-east bedroom',.602,.61,.945,.855]];
+const HHEARTH=[.167,.155,.291,.23];
+const HTOL=.2;
+const HDISH=[
+ ['cooked_meat','Cooked meat',{raw_meat:1},1,'1 HP','start'],
+ ['baked_potato','Baked potato',{marsh_potato:1},1,'½ HP','start'],
+ ['bread_loaf','Bread',{silver_wheat:3},1,'½ HP','farmhouse'],
+ ['firewheat_flatbread','Firewheat flatbread',{firewheat:2,marsh_potato:1},2,'½ HP each','martha'],
+ ['ashen_squash_mash','Ashen squash mash',{bone_squash:2},2,'½ HP each + calms the mind','gypsy'],
+ ['potato_meat_hash','Potato and meat hash',{marsh_potato:2,raw_meat:1},2,'1 HP each','bram'],
+ ['farmhands_stew',"Farmhand's stew",{raw_meat:1,marsh_potato:2,bone_squash:1},3,'1 HP each','doc'],
+ ['meat_potato_pie','Meat and potato pie',{raw_meat:2,marsh_potato:3,silver_wheat:3},3,'1½ HP each','edith']];
+const HQUEST={martha:'Martha side quest',gypsy:'Gypsy side quest',bram:"Bram's order chain",doc:'Doc Reed side quest',edith:"Edith's recipe card"};
+[['cooked_meat','Cooked Meat','a/icons/items/raw_meat.webp','Eat (1 action) · heals 1 HP'],['baked_potato','Baked Potato','a/icons/items/baked_potato.webp','Eat (1 action) · heals ½ HP'],
+ ['firewheat_flatbread','Firewheat Flatbread','a/icons/items/bread_loaf.webp','Eat (1 action) · heals ½ HP'],['ashen_squash_mash','Ashen Squash Mash','a/icons/items/baked_potato.webp','Eat (1 action) · heals ½ HP and calms the mind'],
+ ['potato_meat_hash','Potato and Meat Hash','a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],['farmhands_stew',"Farmhand's Stew",'a/icons/items/baked_potato.webp','Eat (1 action) · heals 1 HP'],
+ ['meat_potato_pie','Meat and Potato Pie','a/icons/items/bread_loaf.webp','Eat (1 action) · heals 1½ HP']].forEach(([id,n,img,d])=>{if(!BY[id]){const it={id,n,cat:'Food',slot:'',img,d};CAT.push(it);BY[id]=it}});
+if(BY.storage_chest){BY.storage_chest.d='Storage · 20 slots · placed in the farmhouse'}
+const HWAIT={bed:{wood_planks:8,linen:2},end_table:{wood_planks:3},cabinet:{wood_planks:6,metal_scrap:1},storage_chest:{wood_planks:8,metal_scrap:2},freezer_chest:{wood_planks:12,metal_scrap:4},cooking_stove:{wood_planks:4,metal_scrap:8}};
+
+let hs={f:0,mode:'inv',sel:null,place:null,rot:0,move:null,free:false};
+const hUnits=()=>Array.isArray((board.house||{}).units)?board.house.units:[];
+const hSave=()=>{board.house=Object.assign({},board.house,{units:hUnits()});saveB()};
+const hDM=()=>editable&&!isTable()&&!isPlayerView();
+const hOwn=o=>o==='party'?'The party':(players[o]?players[o].name.split(' ')[0]:'Nobody');
+const hDims=(t,r)=>{const f=HFURN[t];return r?{w:f.h,h:f.w}:{w:f.w,h:f.h}};
+const hStacks=u=>Object.values(u.it||{}).reduce((s,n)=>s+Math.ceil((+n||0)/12),0);
+function hCellOK(f,x,y){const W=HG.w,H=HG.h;
+ const inside=(a,b,c,d)=>x>=a*W-HTOL&&x+1<=c*W+HTOL&&y>=b*H-HTOL&&y+1<=d*H+HTOL;
+ const room=HROOMS.find(r=>r[0]===f&&inside(r[3],r[4],r[5],r[6]));if(!room)return null;
+ if(f===0&&room[1]==='kitchen'&&x+1>HHEARTH[0]*W&&x<HHEARTH[2]*W&&y+1>HHEARTH[1]*H&&y<HHEARTH[3]*H)return null;return room}
+function hCanPlace(t,f,x,y,r,ign){const d=hDims(t,r);const rooms=new Set();
+ for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++){const rm=hCellOK(f,x+i,y+j);if(!rm)return 'That doesn’t fit on the floor there.';rooms.add(rm[1])}
+ if(rooms.size>1)return 'It can’t straddle a wall.';
+ if(hUnits().some(u=>u.id!==ign&&u.f===f&&!(x+d.w<=u.x||u.x+hDims(u.t,u.r).w<=x||y+d.h<=u.y||u.y+hDims(u.t,u.r).h<=y)))return 'Something is already there.';
+ if(t==='bed'){if(f!==1)return 'Beds go upstairs.';if(hUnits().filter(u=>u.t==='bed'&&u.id!==ign).length>=4)return 'The house only has room for four beds.'}
+ if(t==='cooking_stove'){if(f!==0||!rooms.has('kitchen')||y!==4||x<4||x>5)return 'The stove must stand under the kitchen chimney.';if(hUnits().some(u=>u.t==='cooking_stove'&&u.id!==ign))return 'There is only one chimney.'}
+ return '';}
+const hViewer=()=>actor();
+function hSees(u,ro){if(ro)return false;if(u.own==='party')return true;if(hDM())return true;return !!hViewer()&&u.own===hViewer()}
+function hVisit(pid,then){const p=players[pid];if(!p)return false;if(hDM()&&!isPlayerView()&&p.sto===absH()){then();return true}
+ if(p.sto===absH()){then();return true}
+ return spend(pid,1,'Opened the storage',q=>{q.sto=absH()})&&(then(),true)}
+function hMove(uid,iid,dir,all){const pid=hViewer(),p=players[pid],u=hUnits().find(x=>x.id===uid);if(!p||!u||!canWrite)return;
+ if(!hSees(u,false)){setStatus('That one isn’t yours to open',true);return}
+ const have=dir==='in'?cnt(p,iid):+((u.it||{})[iid]||0);const q=all?have:Math.min(have,1);if(!q)return;
+ if(dir==='in'){const cap=HFURN[u.t].slots;const it=BY[iid];if(HFURN[u.t].food&&(!it||it.cat!=='Food')){setStatus('The freezer only keeps food',true);return}
+  const nx=Object.assign({},u.it);nx[iid]=(+nx[iid]||0)+q;if(Object.values(nx).reduce((s,n)=>s+Math.ceil(n/12),0)>cap){setStatus('That unit is full',true);return}}
+ const go=()=>{pmut(pid,x=>{x.inv=Object.assign({},x.inv);x.inv[iid]=cnt(x,iid)+(dir==='in'?-q:q);if(dir==='in'&&!x.inv[iid])x.equip=Object.fromEntries(Object.entries(x.equip||{}).filter(([,v])=>v!==iid))});
+  u.it=Object.assign({},u.it);u.it[iid]=(+u.it[iid]||0)+(dir==='in'?q:-q);if(u.it[iid]<=0)delete u.it[iid];hSave();hRefresh()};
+ hVisit(pid,go)}
+function hRefresh(){if($('md').classList.contains('show')&&$('md').dataset.house==='1'){const sc=$('mc').scrollTop;hOpen(true);$('mc').scrollTop=sc}}
+function hOpen(keep){if(!keep){hs.sel=null;hs.place=null;hs.move=null}
+ modal(houseHtml(isTable()),'wide house');$('md').dataset.house='1'}
+const hRoomName=(f,x,y)=>{const r=hCellOK(f,x,y);return r?r[2]:''};
+function houseHtml(ro){const dm=hDM(),pid=hViewer(),p=players[pid],design=!ro&&hs.mode==='design',U=hUnits().filter(u=>u.f===hs.f);
+ let h=`<h3>The Farmhouse</h3><div class="htabs">${[0,1].map(f=>`<button class="${hs.f===f?'on':''}" data-hs="floor|${f}">${f?'Upstairs':'Downstairs'}</button>`).join('')}${ro?'':['inv','design'].map(m=>`<button class="${hs.mode===m?'on':''}" data-hs="mode|${m}">${m==='inv'?'Storage':'Design'}</button>`).join('')}</div>`;
+ h+=`<div class="hwrap"><div class="hgrid${design?' dsg':''}" data-hsgrid style="background-image:url(a/house/floor_${hs.f?'up':'down'}.webp)">`;
+ if(design&&(hs.place||hs.move)){const t=hs.place||(hUnits().find(u=>u.id===hs.move)||{}).t;if(t)for(let y=0;y<HG.h;y++)for(let x=0;x<HG.w;x++)if(!hCanPlace(t,hs.f,x,y,hs.rot,hs.move))h+=`<i class="hok" style="left:${x/HG.w*100}%;top:${y/HG.h*100}%"></i>`}
+ h+=U.map(u=>{const b=HFURN[u.t],d=hDims(u.t,u.r);return `<div class="hu${hs.sel===u.id?' on':''}" data-hs="sel|${u.id}" style="left:${u.x/HG.w*100}%;top:${u.y/HG.h*100}%;width:${d.w/HG.w*100}%;height:${d.h/HG.h*100}%" title="${esc(b.n)} · ${esc(hOwn(u.own))}"><img src="a/house/tok_${HTOK[u.t]}.webp" alt="" style="width:calc(${b.w} * var(--c));height:calc(${b.h} * var(--c));${u.r?'transform:translate(-50%,-50%) rotate(90deg)':''}"><span class="hl">${esc(u.nm||b.n)}${u.own==='party'?'':' · '+esc(hOwn(u.own))}</span></div>`}).join('');
+ h+='</div></div>';
+ if(design&&hs.place)h+=`<div class="note hnote">Placing <b>${esc(HFURN[hs.place].n)}</b>: click the plan to set its top-left corner (red cells don’t fit). <button class="dbtn" data-hs="rot">Rotate</button> <button class="dbtn" data-hs="cancel">Cancel</button></div>`;
+ else if(design&&hs.move)h+=`<div class="note hnote">Moving: click the new spot. <button class="dbtn" data-hs="rot">Rotate</button> <button class="dbtn" data-hs="cancel">Cancel</button></div>`;
+ const sel=hUnits().find(u=>u.id===hs.sel);
+ if(sel){const b=HFURN[sel.t];h+=`<div class="hsel"><h4>${esc(sel.nm||b.n)}</h4><small>${esc(b.n)} · belongs to ${esc(hOwn(sel.own))}${b.slots?` · ${hStacks(sel)}/${b.slots} slots`:''}${sel.t==='bed'?' · owner rests here: 2 HP a night':''}</small>`;
+  if(design&&!ro){h+=`<div class="hrow"><label>Owner <select data-hsown="${sel.id}">${['party'].concat(Object.keys(players)).map(o=>`<option value="${esc(o)}"${o===sel.own?' selected':''}>${esc(hOwn(o))}</option>`).join('')}</select></label><button class="dbtn" data-hs="movehere|${sel.id}">Move</button><button class="dbtn" data-hs="rotu|${sel.id}">Rotate</button><button class="dbtn" data-hs="rm|${sel.id}">Pick up</button></div>`}
+  if(b.slots){const see=hSees(sel,ro);
+   if(!see)h+=`<div class="note">${ro?'':'This is '+esc(hOwn(sel.own))+'’s private storage.'}</div>`;
+   else{const items=Object.entries(sel.it||{}).filter(([i])=>BY[i]);
+    h+=`<div class="hitems">${items.map(([i,n])=>`<button data-hs="out|${sel.id}|${i}" title="Take out (shift-click: all)"><img src="${BY[i].img}" alt="">${esc(BY[i].n)} ×${n}</button>`).join('')||'<span class="note" style="margin:0">Empty.</span>'}</div>`;
+    if(pid&&p&&!design){h+=`<h5 style="margin:8px 0 4px">${esc(p.name.split(' ')[0])} puts away</h5><div class="hitems">${stacks(p).filter(([it])=>!(b.food&&it.cat!=='Food')).map(([it,n])=>`<button data-hs="in|${sel.id}|${it.id}" title="Store (shift-click: all)"><img src="${it.img}" alt="">${esc(it.n)} ×${n}</button>`).join('')||'<span class="note" style="margin:0">Nothing to store.</span>'}</div><div class="note" style="margin:6px 0 0">${p.sto===absH()?'Storage is open this hour.':'Opening storage costs 1 action.'}${b.food?' Food kept here doesn’t spoil.':''}</div>`}
+    else if(!pid)h+=`<div class="note">Pick a player first to store or take items.</div>`}}
+  h+='</div>'}
+ if(design&&!ro){const own=pid&&p?pid:null;const types=Object.keys(HFURN).filter(t=>dm?true:(own&&cnt(p,t)>0));
+  h+=hCraftHtml(pid,p);
+  h+=`<div class="hsel"><h4>Furniture${p?' · '+esc(p.name.split(' ')[0])+'’s bag':''}</h4><div class="hitems">${types.map(t=>`<button data-hs="place|${t}"><img src="a/icons/items/${t}.webp" alt="">${esc(HFURN[t].n)}${own&&cnt(p,t)?' ×'+cnt(p,t):' (free)'}</button>`).join('')||'<span class="note" style="margin:0">Nothing to place. Craft some at the Wood Working Table.</span>'}</div></div>`}
+ const stove=hUnits().find(u=>u.t==='cooking_stove');
+ if(!ro&&stove&&hs.f===0&&hs.mode==='inv'){h+=hCookHtml(pid,p)}
+ if(dm)h+=`<div class="hdm dmonly"><button class="btn" data-hs="spoil">Roll spoilage for unfrozen food</button>${spotBtn('house',String(hs.f))}<div class="note">Recipe unlocks: ${Object.keys(HQUEST).map(k=>`<label style="margin-right:8px"><input type="checkbox" data-hsrec="${k}"${(board.rec||{})[k]?' checked':''}> ${esc(HQUEST[k])}</label>`).join('')}</div></div>`;
+ return h+'<button class="btn" data-close>Close</button>'}
+function hRecOpen(d){return d[5]==='start'||(d[5]==='farmhouse'?!!(board.land&&board.land.L2):!!(board.rec||{})[d[5]])}
+function hCookHtml(pid,p){let h=`<div class="hsel"><h4>The stove</h4><small>Prepare a dish (1 action); eating each serving is 1 action.</small><div class="hdish">`;
+ h+=HDISH.map(d=>{const open=hRecOpen(d),ok=p&&Object.entries(d[2]).every(([i,n])=>cnt(p,i)>=n);
+  return `<div class="hd${open?'':' lock'}"><b>${esc(d[1])}</b><small>${Object.entries(d[2]).map(([i,n])=>n+' '+esc(BY[i]?BY[i].n:i)).join(' + ')}</small><small>Makes ${d[3]} · ${esc(d[4])}</small>${open?`<button class="dbtn" data-hs="cook|${d[0]}"${ok&&pid?'':' disabled title="Missing ingredients"'}>Cook</button>`:`<small>Locked · ${esc(HQUEST[d[5]]||'')}</small>`}</div>`}).join('');
+ return h+'</div></div>'}
+function hCraftHtml(pid,p){if(!p)return '';const has=cnt(p,'wood_working_table')>0||hDM();
+ if(!has)return `<div class="hsel"><h4>Craft furniture</h4><div class="note" style="margin:0">Furniture is built at a Wood Working Table. Buy one from Woody (30 pearls) and have it delivered to the farm.</div></div>`;
+ return `<div class="hsel"><h4>Craft at the Wood Working Table</h4><small>Materials only. Crafting takes 1 action and the piece goes into ${esc(p.name.split(' ')[0])}’s bag, ready to place.</small><div class="hdish">${Object.entries(HWAIT).map(([t,mat])=>{const ok=Object.entries(mat).every(([m,n])=>cnt(p,m)>=n);
+  return `<div class="hd"><b>${esc(HFURN[t].n)}</b><small>${Object.entries(mat).map(([m,n])=>n+' '+esc(BY[m]?BY[m].n:m)).join(' + ')}</small><button class="dbtn" data-hs="craft|${t}"${ok?'':' disabled title="Missing materials"'}>Craft</button></div>`}).join('')}</div></div>`}
+function hCraft(t){const pid=hViewer(),p=players[pid],mat=HWAIT[t];if(!p||!mat||!canWrite)return;
+ if(!hDM()&&(cnt(p,'wood_working_table')<1)){setStatus('You need a Wood Working Table',true);return}
+ if(!hDM()&&p.loc==='town'){setStatus('Furniture is built at the farm',true);return}
+ if(!Object.entries(mat).every(([m,n])=>cnt(p,m)>=n)){setStatus('Missing materials',true);return}
+ if(spend(pid,1,'Crafted '+HFURN[t].n,q=>{q.inv=Object.assign({},q.inv);for(const[m,n]of Object.entries(mat))q.inv[m]=cnt(q,m)-n;q.inv[t]=cnt(q,t)+1}))hRefresh()}
+function hCook(id){const pid=hViewer(),p=players[pid],d=HDISH.find(x=>x[0]===id);if(!p||!d||!hRecOpen(d)||!canWrite)return;
+ if(!Object.entries(d[2]).every(([i,n])=>cnt(p,i)>=n)){setStatus('Missing ingredients',true);return}
+ if(spend(pid,1,'Cooked '+d[1],q=>{q.inv=Object.assign({},q.inv);for(const[i,n]of Object.entries(d[2]))q.inv[i]=cnt(q,i)-n;q.inv[id]=cnt(q,id)+d[3]}))hRefresh()}
+function hSpoil(){if(!hDM())return;const out=[];hUnits().forEach(u=>{if(!HFURN[u.t].slots||HFURN[u.t].food)return;
+  for(const[i,n]of Object.entries(u.it||{})){const it=BY[i];if(!it||it.cat!=='Food'||!(+n>0))continue;const r=1+Math.floor(Math.random()*3);
+   if(r===1){delete u.it[i];out.push(`${it.n} ×${n} in ${u.nm||HFURN[u.t].n} (${hOwn(u.own)}) spoiled`)}else out.push(`${it.n} in ${u.nm||HFURN[u.t].n} is fine (rolled ${r})`)}});
+ hSave();modal(`<h3>Spoilage</h3>${out.length?out.map(t=>`<p style="margin:0 0 6px">${esc(t)}</p>`).join(''):'<p>No food is sitting in ordinary storage.</p>'}<button class="btn" data-hs="reopen">Back to the house</button>`,'house');$('md').dataset.house='0'}
+function hCellAt(e,g){const r=g.getBoundingClientRect();return{x:Math.floor((e.clientX-r.left)/r.width*HG.w),y:Math.floor((e.clientY-r.top)/r.height*HG.h)}}
+function hPlaceAt(x,y){if(!canWrite)return;const pid=hViewer(),p=players[pid];
+ if(hs.move){const u=hUnits().find(v=>v.id===hs.move);if(!u)return;const m=hCanPlace(u.t,hs.f,x,y,hs.rot,u.id);if(m){setStatus(m,true);return}u.f=hs.f;u.x=x;u.y=y;u.r=hs.rot;hs.move=null;hSave();hRefresh();return}
+ if(!hs.place)return;const t=hs.place;const m=hCanPlace(t,hs.f,x,y,hs.rot,null);if(m){setStatus(m,true);return}
+ const free=hDM()&&!(p&&cnt(p,t)>0);
+ const unit={id:'u'+Date.now().toString(36)+Math.floor(Math.random()*99),t,own:p?pid:'party',f:hs.f,x,y,r:hs.rot?1:0,it:{}};
+ if(!free&&p)pmut(pid,q=>{q.inv=Object.assign({},q.inv);q.inv[t]=cnt(q,t)-1});
+ board.house=Object.assign({},board.house,{units:hUnits().concat(unit)});saveB();hs.place=null;hs.sel=unit.id;hRefresh()}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-hsgrid]');const b=e.target.closest('[data-hs]');
+ if(g&&!b&&(hs.place||hs.move)){const c=hCellAt(e,g);hPlaceAt(c.x,c.y);return}
+ if(g&&e.target.closest('.hu')&&(hs.place||hs.move)){const c=hCellAt(e,g);hPlaceAt(c.x,c.y);return}
+ if(!b)return;const[k,a,c2]=b.dataset.hs.split('|');
+ if(k==='open'){if(!(board.land&&board.land.L2)){setStatus('The farmhouse is still a ruin',true);return}hOpen(false);return}
+ if(k==='reopen'){hOpen(true);return}
+ if(k==='floor'){hs.f=+a;hs.sel=null;hs.place=null;hs.move=null;hRefresh();return}
+ if(k==='mode'){hs.mode=a;hs.sel=null;hs.place=null;hs.move=null;hRefresh();return}
+ if(k==='sel'){if(hs.place||hs.move)return;hs.sel=hs.sel===a?null:a;hRefresh();return}
+ if(k==='place'){hs.place=a;hs.rot=0;hs.move=null;hs.sel=null;hRefresh();return}
+ if(k==='cancel'){hs.place=null;hs.move=null;hRefresh();return}
+ if(k==='rot'){hs.rot=hs.rot?0:1;hRefresh();return}
+ if(k==='movehere'){const u=hUnits().find(v=>v.id===a);if(u){hs.move=a;hs.rot=u.r?1:0;hs.place=null;hRefresh()}return}
+ if(k==='rotu'){const u=hUnits().find(v=>v.id===a);if(!u||!canWrite)return;const r=u.r?0:1;const m=hCanPlace(u.t,u.f,u.x,u.y,r,u.id);if(m){setStatus(m,true);return}u.r=r;hSave();hRefresh();return}
+ if(k==='rm'){const u=hUnits().find(v=>v.id===a);if(!u||!canWrite)return;if(Object.keys(u.it||{}).length){setStatus('Empty it first',true);return}
+  const own=players[u.own];if(own)pmut(u.own,q=>{q.inv=Object.assign({},q.inv);q.inv[u.t]=cnt(q,u.t)+1});
+  board.house=Object.assign({},board.house,{units:hUnits().filter(v=>v.id!==a)});saveB();hs.sel=null;hRefresh();return}
+ if(k==='in'||k==='out'){hMove(a,c2,k,e.shiftKey);return}
+ if(k==='cook'){hCook(a);return}
+ if(k==='craft'){hCraft(a);return}
+ if(k==='spoil'){hSpoil();return}});
+document.addEventListener('change',e=>{const o=e.target.closest('[data-hsown]');if(o&&canWrite){const u=hUnits().find(v=>v.id===o.dataset.hsown);if(u){u.own=o.value;hSave();hRefresh()}return}
+ const r=e.target.closest('[data-hsrec]');if(r&&hDM()){board.rec=Object.assign({},board.rec,{[r.dataset.hsrec]:r.checked});saveB();hRefresh()}});
+function houseRefresh(){if(isTable()&&$('md').classList.contains('show')&&$('md').dataset.house==='1'){hOpen(true)}}
 }
 </script>
 </body></html>
