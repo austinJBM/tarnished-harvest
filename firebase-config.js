@@ -1,0 +1,1 @@
+window.TH_FIREBASE={"apiKey": "AIzaSyAJ6HzPPlhAC_BCSGKVVCdkiT4I973JZZY", "authDomain": "tarnished-harvest.firebaseapp.com", "projectId": "tarnished-harvest", "storageBucket": "tarnished-harvest.firebasestorage.app", "messagingSenderId": "969553438954", "appId": "1:969553438954:web:da7ce92bd0062241a80f93", "dm": "IebiabKeOVTo5drZNImdA7M8oMd2"};
